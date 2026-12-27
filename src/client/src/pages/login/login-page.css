@@ -86,12 +86,12 @@
 }
 
 .login-page__staff-link {
-  margin-top: 40px;
-  font-size: 0.82rem;
-  opacity: 0.72;
+  margin-top: 18px;
+  font-size: 1rem;
 }
 
 .login-page__drink {
+  overflow-wrap: anywhere;
   margin: 0 0 10px;
   color: var(--color-amber);
   font-family: var(--font-terminal);
@@ -141,6 +141,7 @@
 }
 
 .login-page__faces {
+  min-inline-size: 0;
   margin: 8px 0 4px;
   padding: 0;
   border: 0;
@@ -197,6 +198,7 @@
 }
 
 .login-page__face-label {
+  overflow-wrap: anywhere;
   color: var(--color-muted);
   font-family: var(--font-terminal);
   font-size: 0.62rem;
@@ -227,6 +229,11 @@
   margin: 0 0 14px;
   font-family: var(--font-terminal);
   font-weight: 800;
+}
+
+.login-page--join .form-page__status:empty {
+  min-height: 0;
+  margin: 0;
 }
 
 .form-page__error,

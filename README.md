@@ -1,231 +1,103 @@
 # VA-11 Chat
 
-<p align="center">
-  <img src="./docs/assets/logo.png" alt="VA-11 Chat logo" width="96" />
-</p>
+**A self-hosted cyberpunk chat bar for friends.** Open a room after a movie, save a few seats for the people who stayed through the credits, and send them one link. They pick a nickname and a pixel face. No guest accounts or database required.
 
-<p align="center">
-  <a href="https://github.com/lbfsc/va-11/actions/workflows/pages.yml"><img src="https://github.com/lbfsc/va-11/actions/workflows/pages.yml/badge.svg" alt="CI and Pages" /></a>
-  <a href="https://github.com/lbfsc/va-11/deployments/github-pages"><img src="https://img.shields.io/badge/GitHub%20Pages-docs-2ea44f?logo=github" alt="GitHub Pages" /></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License" /></a>
-  <img src="https://img.shields.io/badge/Node.js-22.x-5fa04e?logo=nodedotjs" alt="Node.js 22.x" />
-  <img src="https://img.shields.io/badge/TypeScript-5.x-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5.x" />
-</p>
+**[Try the browser demo](https://roark47.github.io/va-11-chat/#demo)** · [Run with Docker](#docker-compose) · [Use Node.js](#local-development) · [中文文档](./README.zh-CN.md)
 
-[中文文档](./README.zh-CN.md)
+[![A host opens Midnight Soda, June picks a pixel face and three friends discuss a movie in the chat room](./docs/assets/walkthrough.gif)](https://roark47.github.io/va-11-chat/#demo)
 
-VA-11 Chat is a small Node.js + TypeScript chat room application.
-It is intentionally simple: one long-running Node.js process, a Vite + React
-frontend, native WebSocket connections, file-based storage, encrypted message
-history, and mostly default HTML styling.
+The demo uses scripted replies and keeps your messages in the current tab. The GIF shows the real app.
 
-## Why VA-11 Chat
+[![CI and Pages](https://github.com/roark47/va-11-chat/actions/workflows/pages.yml/badge.svg)](https://github.com/roark47/va-11-chat/actions/workflows/pages.yml)
+[![GitHub Pages](https://img.shields.io/badge/Pages-try_the_demo-16736c)](https://roark47.github.io/va-11-chat/#demo)
+[![License](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
-The name is inspired by the atmosphere of the game VA-11: a small counter, a
-quiet night, and conversations that can drift from ordinary details to the
-things people rarely say out loud. VA-11 Chat tries to carry that feeling into a
-simple web chat: a relaxed place where people can show up, slow down, and talk
-freely without the product getting in the way.
+## At the counter
 
-## Features
+- **Host a small group.** Give each room a name and a note. Set a limit of 2–50 simultaneous guests, with 8 seats by default. Share the room link only with people you trust.
+- **Join from a browser.** Choose from eight original pixel faces. Each message keeps the face you used when you sent it. Switch between the neon and minimal themes at any time.
+- **Come back later.** The app reconnects after network interruptions and reloads recent messages. You can remember a seat on one device for 30 days.
 
-- Admin web page for opening rooms with a shareable link and max seat limit
-- Guests join with a room link, a nickname, and one of eight original pixel faces — no per-user passwords
-- Real-time chat over the native WebSocket protocol
-- Automatic WebSocket reconnection and history recovery after network or app suspension
-- Channel-isolated messages
-- Nickname, pixel face beside the bubble, and message display. The face stays on the seat; each message keeps the face it was sent with
-- Browser notifications for messages from other users
-- Encrypted local message history with AES-256-GCM
-- Keeps the latest 100 messages per channel
-- No database, ORM, or component library
-- Responsive layout for desktop and mobile browsers
-- Installable PWA that resumes the last signed-in room from the home screen
+**Who can read the conversation?** Anyone with the link can join when a seat is free and read up to 100 recent messages, even after everyone leaves. The host can read them too. [Storage and privacy](#storage-and-privacy)
 
-## Home screen use
+> [!IMPORTANT]
+> **Upgrading from v1.1.0 or earlier?** Room links replace per-guest passwords. Back up your data and secrets first. Review old room URLs before upgrading. If previous link holders should no longer have access, start with fresh rooms on a separate data volume. Keep the original backup offline.
 
-On the first join, users can keep their seat on the current device for 30 days. From the chat
-room, choose **Install app**; on iPhone, use **Add to Home Screen** from the system share sheet.
-Future launches from the home-screen icon validate the device session and open the last room
-directly, without requiring the room URL again.
+## Docker Compose
 
-The device session uses an `HttpOnly` cookie. **Leave the seat** clears the session immediately.
-
-> Notifications currently require the page to remain active enough to receive WebSocket events.
-> Reliable notifications while the operating system fully suspends the app require a Web Push
-> backend.
-
-## Tech Stack
-
-- Node.js
-- TypeScript
-- Vite
-- React
-- Express
-- `ws`
-- Local JSON / JSONL files
-
-## Requirements
-
-- Node.js 22.x
-- npm
-
-## Quick Start
+For a fresh install, run these commands in a terminal with Git and Docker Compose.
 
 ```sh
-npm install
-cp .env.example .env
-ADMIN_PASSWORD=change-me COOKIE_SECRET=dev-cookie-secret MESSAGE_SECRET=dev-message-secret npm run dev
+git clone https://github.com/roark47/va-11-chat.git
+cd va-11-chat
+cp -n .env.production.example .env.production
 ```
 
-Open:
-
-- App entry: <http://localhost:3000/>
-- Admin page: <http://localhost:3000/admin>
-
-## Project Website
-
-The static project website lives in [`docs/`](./docs/). It is deployed by
-GitHub Actions through the [`CI and Pages`](./.github/workflows/pages.yml)
-workflow. In the repository settings, set GitHub Pages to **GitHub Actions** as
-the build and deployment source.
-
-## Scripts
-
-```sh
-npm run dev
-npm run build
-npm start
-npm run format
-npm run format:check
-npm run lint
-npm test
-npm run test:watch
-npm run commitlint
-```
-
-Tests run through Vitest after a production build. `commitlint` checks the last
-commit range only; no git hooks are installed by default.
-
-## Configuration
-
-Environment variables:
-
-| Name                    | Required          | Default              | Description                                                                            |
-| ----------------------- | ----------------- | -------------------- | -------------------------------------------------------------------------------------- |
-| `PORT`                  | No                | `3000`               | HTTP/WebSocket server port                                                             |
-| `ADMIN_PASSWORD`        | Yes               | none                 | Admin login password                                                                   |
-| `COOKIE_SECRET`         | Yes in production | development fallback | Signed cookie secret                                                                   |
-| `MESSAGE_SECRET`        | Yes in production | development fallback | Message encryption secret                                                              |
-| `DATA_DIR`              | No                | `data`               | Local data directory                                                                   |
-| `INITIAL_CHANNELS_PATH` | No                | none                 | Seed `DATA_DIR/channels.json` from this JSON file when the runtime file does not exist |
-| `NODE_ENV`              | No                | none                 | Set to `production` for production checks                                              |
-
-Production mode requires `ADMIN_PASSWORD`, `COOKIE_SECRET`, and
-`MESSAGE_SECRET`. In production, `COOKIE_SECRET` and `MESSAGE_SECRET` must be
-different.
-
-## Data Storage
-
-The app stores runtime data in `DATA_DIR`:
-
-```text
-data/
-  channels.json
-  messages/
-    {channelId}.jsonl
-```
-
-`channels.json` contains channel metadata, seat limits, nicknames claimed in each room, and the pixel face on each seat.
-Message files contain encrypted JSONL records.
-
-If `INITIAL_CHANNELS_PATH` is set and `DATA_DIR/channels.json` does not exist,
-the server copies the initial channels JSON into `DATA_DIR/channels.json` during
-startup. Existing runtime data is never overwritten by the initial file.
-
-The `data/` directory is ignored by git.
-
-## Privacy Notes
-
-Message history is encrypted at rest using AES-256-GCM before being written to
-`data/messages/*.jsonl`. Someone who only reads the message files cannot see
-the plaintext chat content.
-
-This is not end-to-end encryption. The server decrypts history with
-`MESSAGE_SECRET` so it can display old messages and broadcast new ones. Anyone
-who can read server environment variables or control the running Node.js process
-may still be able to access chat contents.
-
-Protect `MESSAGE_SECRET` like a database password.
-
-## Security Notes
-
-- Production cookies use the `Secure` flag. Use HTTPS in production.
-- Join and admin login attempts are rate-limited in memory: 10 attempts per IP per 10 minutes.
-- WebSocket messages are rate-limited in memory: 8 messages per user per 10 seconds.
-- Rate limits reset when the process restarts.
-- Rate limits are not shared across multiple instances.
-- This project is designed for small single-instance deployments.
-
-## Deployment
-
-Use a platform that supports long-running Node.js processes and WebSocket
-connections, such as Render or a small VPS.
-
-If you use local file storage in production, configure persistent disk storage
-and run a single instance.
-
-### Docker Compose
-
-Create a production environment file:
-
-```sh
-cp .env.production.example .env.production
-```
-
-Edit `.env.production` and set strong, unique values for `ADMIN_PASSWORD`,
-`COOKIE_SECRET`, and `MESSAGE_SECRET`. `COOKIE_SECRET` and `MESSAGE_SECRET`
-must be different in production.
-
-Build and start the app:
+Edit `.env.production`. Replace the placeholders for `ADMIN_PASSWORD`, `COOKIE_SECRET` and `MESSAGE_SECRET` with three different random values. Keep a secure backup of the message secret.
 
 ```sh
 docker compose up --build -d
 ```
 
-Open:
+### Open your first room
 
-- App entry: <http://localhost:3000/>
-- Admin page: <http://localhost:3000/admin>
+1. Go to [localhost:3000/admin](http://localhost:3000/admin) and sign in with `ADMIN_PASSWORD`. The [front door](http://localhost:3000/) is for returning guests.
+2. Choose a room name and a seat limit, then click **Open the room** → **Copy room link**.
+3. Paste the link into a private window, enter a nickname, choose a face and click **Take a seat**. To test a second guest on the same machine, use a separate browser profile. Admin and guest sessions share a cookie within each profile.
 
-Runtime data is stored in the `va-11-data` Docker volume, mounted at
-`/app/data` inside the container. Back up this volume if you care about channel
-configuration or message history.
+**Inviting friends on other devices?** A `localhost` link only works on your machine. Run one long-lived instance behind an HTTPS reverse proxy with WebSocket upgrades enabled for `/ws`. Open `/admin` on that HTTPS address and copy the link there. Keep the data disk attached. GitHub Pages serves only the project site and demo.
 
-For HTTPS, run VA-11 Chat behind a reverse proxy such as Caddy, Nginx, or
-Traefik. The app uses secure cookies in production, so browsers should access it
-over HTTPS outside local testing.
+## Local development
 
-Vercel Serverless Functions are not a good fit for this native WebSocket server
-model. If you want to deploy the frontend on Vercel, use a separate real-time
-service or a long-running backend elsewhere.
+Use Node.js 22 or later and npm in the cloned repository. Set the three secrets in the shell or copy `.env.example` to `.env`, replace the placeholders and load it explicitly.
 
-## Project Structure
-
-```text
-src/server.ts               Application server, API routes, WebSocket wiring
-src/client/                 Vite + React frontend
-src/client/src/pages/       Page components with co-located CSS
-src/client/src/shared/      Small shared browser utilities
-src/storage.ts              Local file storage and encrypted message history
-tests/                      Vitest integration tests
-data/                       Runtime data, ignored by git
+```sh
+npm ci
+cp -n .env.example .env
+# Edit .env before starting the server.
+node --env-file=.env --import tsx src/server.ts
 ```
 
-## Contributing
+If the variables are already exported, use `npm run dev`. Follow [Open your first room](#open-your-first-room). For a production build, run `npm run build` and then `NODE_ENV=production npm start` with the production variables exported.
 
-Contributions are welcome. Please read [CONTRIBUTING.md](./CONTRIBUTING.md).
+## Storage and privacy
 
-## License
+| What                                                       | Where it lives                                             |
+| ---------------------------------------------------------- | ---------------------------------------------------------- |
+| Room names, notes, seat limits, nicknames and face choices | Plain JSON in `DATA_DIR/channels.json`                     |
+| Up to 100 recent messages per room                         | Encrypted records in `DATA_DIR/messages/{channelId}.jsonl` |
+| Current seat                                               | A signed `HttpOnly` cookie in your browser                 |
 
-MIT
+Messages use AES-256-GCM at rest. The server decrypts them to deliver history. There is **no end-to-end encryption**. A nickname is a display name and can be reused when its owner is offline. Anyone who obtains the link can pass it on.
+
+**Leave the seat** clears the browser session. It leaves the room history and saved nickname in place. **Delete room** removes the room and its history from the running server and retires the link. Backups remain separate.
+
+## Configuration
+
+| Variable                | Purpose                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `ADMIN_PASSWORD`        | Password for the host at `/admin`                                                                             |
+| `COOKIE_SECRET`         | Signs session cookies. Required in production                                                                 |
+| `MESSAGE_SECRET`        | Encrypts history. Required in production and must differ from `COOKIE_SECRET`. Keep it stable across restarts |
+| `PORT`                  | HTTP and WebSocket port, default `3000`                                                                       |
+| `DATA_DIR`              | Defaults to `data/`. Compose mounts the `va-11-data` volume at `/app/data`                                    |
+| `INITIAL_CHANNELS_PATH` | Optional seed file used only when `channels.json` is missing                                                  |
+| `NODE_ENV`              | Set to `production` for secret checks and secure cookies                                                      |
+
+Admin login and join attempts share a limit of 10 per IP per 10 minutes. Chat allows 8 messages per user per 10 seconds. Limits are in memory and reset on restart. Keep the deployment to one instance.
+
+## On your phone
+
+Select **Keep this seat on this device for 30 days** when joining. In the room, choose **More → Install app** or use **Share → Add to Home Screen** on iPhone. Launching from the home screen resumes the last valid seat. Browser notifications require an active connection. A fully suspended app cannot receive Web Push.
+
+## Development and contributions
+
+The [Node.js server](./src/server.ts) runs Express and `ws`. The [React client](./src/client/src/) uses Vite and the browser WebSocket API. [Storage](./src/storage.ts) uses local files. The [project site](./docs/) is static HTML, CSS and JavaScript.
+
+```sh
+npm run format:check
+npm run lint
+npm test
+```
+
+Tests build the project before running Vitest. See [Contributing](./CONTRIBUTING.md), [release notes](./CHANGELOG.md) and the [MIT license](./LICENSE).

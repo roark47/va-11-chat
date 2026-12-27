@@ -2,151 +2,167 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <meta name="theme-color" content="#080914" />
     <meta
       name="description"
-      content="VA-11 Chat: a small self-hosted room for late-night talk. Invite a few people, chat, leave. No archive."
+      content="Host a cyberpunk chat bar for your friends. Share one link, pick a pixel face and talk. Try it in your browser or run VA-11 Chat with Docker."
     />
-    <title>VA-11 Chat</title>
+    <meta property="og:title" content="VA-11 Chat · Your own late-night bar" />
+    <meta
+      property="og:description"
+      content="A self-hosted chat room for friends, with eight pixel faces and no guest accounts. Try a local demo."
+    />
+    <meta property="og:image" content="https://roark47.github.io/va-11-chat/assets/counter.webp" />
+    <meta
+      property="og:image:alt"
+      content="A black cat watches the rainy skyline from a neon bar."
+    />
+    <meta property="og:url" content="https://roark47.github.io/va-11-chat/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>VA-11 Chat · A self-hosted chat bar for friends</title>
     <link rel="icon" type="image/png" href="./assets/favicon.png" />
+    <link rel="preload" as="image" href="./assets/counter.webp" />
     <link rel="stylesheet" href="./styles.css" />
+    <script src="./demo.js" defer></script>
   </head>
-  <body>
-    <header class="site-header">
-      <a class="brand" href="#top" aria-label="VA-11 Chat home">
-        <img src="./assets/logo.png" alt="" width="40" height="40" />
-        <span>VA-11 Chat</span>
-      </a>
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="#room">The room</a>
-        <a href="#docs">Start</a>
-        <a href="#deploy">Host</a>
+  <body id="top">
+    <header class="wrap">
+      <a class="brand" href="#top"
+        ><img src="./assets/favicon.png" width="36" height="36" alt="" />VA-11 Chat</a
+      >
+      <nav aria-label="Main">
+        <a href="#demo">Demo</a>
+        <a href="#host">Self-host</a>
+        <a class="repo" href="https://github.com/roark47/va-11-chat"
+          >GitHub <span aria-hidden="true">↗</span></a
+        >
       </nav>
     </header>
-
-    <main id="top">
-      <section class="hero">
-        <div class="hero__copy">
-          <h1>VA-11 Chat</h1>
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div class="wrap">
+          <h1 id="title">Your own<br />late-night bar<span>.</span></h1>
           <p>
-            A late-shift corner for a handful of people and one topic. Self-hosted, quiet, and built
-            to leave no residue: open the room, talk freely, walk out.
+            A self-hosted chat room for friends. Share a link, pick a pixel face, and pull up a
+            stool. No sign-up needed.
           </p>
-          <div class="hero__actions" aria-label="Project links">
-            <a class="button button--primary" href="#docs">Open the room</a>
-            <a class="button" href="#bar">Why the bar</a>
+          <div class="actions">
+            <a class="button" href="#demo">Try the demo <span aria-hidden="true">→</span></a>
+            <a class="button secondary" href="#host">Host your own</a>
           </div>
         </div>
-        <div class="hero__mark">
-          <img src="./assets/logo.png" alt="VA-11 Chat cocktail mark" />
-        </div>
       </section>
-
-      <section id="bar" class="band band--intro">
-        <div class="content-grid">
-          <h2>Bar-counter energy, not a workspace</h2>
+      <section class="wrap split" id="demo" aria-labelledby="demo-title">
+        <div>
+          <p class="label">Browser demo</p>
+          <h2 id="demo-title">Take a seat.</h2>
           <p>
-            Named for the mood of VA-11: neon over a small counter, unhurried messages, a place
-            where ordinary talk can turn honest. The stack stays simple so the room stays easy to
-            run and trust — never a feature-heavy chat platform.
+            Pick a face and say hello. The replies are scripted. Your messages stay in this tab and
+            disappear on reload.
           </p>
-        </div>
-      </section>
-
-      <section id="room" class="section">
-        <div class="room">
-          <div class="room__lead">
-            <h2>Built for tonight’s booth</h2>
-            <p>
-              Invite a few people with a room link. They pick a nickname and one of eight pixel
-              faces, talk in realtime, then leave. The product stance is chat-and-go: not an
-              archive, not a social graph.
-            </p>
-          </div>
-          <ul class="room__list">
-            <li>
-              <strong>Small rooms</strong>
-              <span>Spin up a channel and seats from a tiny admin page, enough for one topic.</span>
-            </li>
-            <li>
-              <strong>Live talk</strong>
-              <span
-                >Messages move over the wire as they happen. No hosted database in the middle.</span
-              >
-            </li>
-            <li>
-              <strong>A face at the counter</strong>
-              <span>
-                Sit down as one of eight original pixel portraits. That face stays on the seat and
-                beside each bubble.
-              </span>
-            </li>
-            <li>
-              <strong>Leaves lightly</strong>
-              <span>
-                Only a short local cushion stays on disk, encrypted — not a cloud transcript you
-                keep forever.
-              </span>
-            </li>
-            <li>
-              <strong>One process</strong>
-              <span
-                >Run a single Node host with local files. Easy to understand, easy to shut
-                down.</span
-              >
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <section id="docs" class="band">
-        <div class="section__heading">
-          <h2>Open a room on your machine</h2>
-          <p class="section__lead">
-            For local nights only. Change every secret before you put this on a public host.
-          </p>
-        </div>
-        <div class="terminal" tabindex="0" aria-label="Install and start commands">
-          <pre><code>npm install
-cp .env.example .env
-# Replace these before production; they are placeholders
-ADMIN_PASSWORD=change-me \
-COOKIE_SECRET=dev-cookie-secret \
-MESSAGE_SECRET=dev-message-secret \
-npm run dev</code></pre>
-        </div>
-        <div class="doc-grid">
-          <div>
-            <h3>Walk in</h3>
-            <p>Guest door: <code>http://localhost:3000/</code></p>
-            <p>Owner counter: <code>http://localhost:3000/admin</code></p>
-          </div>
-          <div>
-            <h3>Lock the doors</h3>
-            <p>
-              Set real values for <code>ADMIN_PASSWORD</code>, <code>COOKIE_SECRET</code>, and
-              <code>MESSAGE_SECRET</code> before anyone outside your laptop can reach the room.
-            </p>
+          <noscript><a href="./assets/walkthrough.gif">Watch the room walkthrough</a></noscript>
+          <div class="profile" hidden>
+            <label for="nickname">Nickname</label>
+            <input id="nickname" maxlength="24" value="June" autocomplete="off" />
+            <fieldset>
+              <legend>Pixel face</legend>
+              <div class="faces"></div>
+            </fieldset>
           </div>
         </div>
+        <div class="room" hidden>
+          <div class="bar">
+            <h3>Midnight Soda</h3>
+            <button class="text" id="reset" type="button">Reset demo</button>
+          </div>
+          <div class="log" role="log" aria-label="Demo conversation" tabindex="0"></div>
+          <form id="composer" autocomplete="off">
+            <input
+              id="message"
+              aria-label="Demo message"
+              placeholder="Say something…"
+              maxlength="1000"
+              required
+              pattern=".*\S.*"
+            />
+            <button class="button" type="submit">Send</button>
+          </form>
+        </div>
       </section>
-
-      <section id="deploy" class="section section--tight">
-        <div class="content-grid content-grid--tight">
-          <h2>Hosting note</h2>
+      <section class="wrap split" id="host" aria-labelledby="host-title">
+        <div>
+          <p class="label">Self-hosting</p>
+          <h2 id="host-title">Open a room.</h2>
           <p>
-            Needs a long-running Node process (VPS, Render, and similar). Keep one instance and
-            attach disk if you use local files. Most nights, localhost is enough.
+            Run one Node.js process with a persistent disk. No database to manage or accounts for
+            guests to create.
+          </p>
+          <a href="https://github.com/roark47/va-11-chat#configuration"
+            >Configuration guide <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <div class="setup">
+          <h3>Start with Docker Compose</h3>
+          <div class="terminal">
+            <button type="button" class="text" id="copy" hidden aria-live="polite">Copy</button>
+            <pre tabindex="0"><code>git clone https://github.com/roark47/va-11-chat.git
+cd va-11-chat
+cp -n .env.production.example .env.production</code></pre>
+          </div>
+          <ol>
+            <li>
+              Set three different random values in <code>.env.production</code> for
+              <code>ADMIN_PASSWORD</code>, <code>COOKIE_SECRET</code> and
+              <code>MESSAGE_SECRET</code>.
+            </li>
+            <li>
+              Run <code>docker compose up --build -d</code>. Open
+              <a href="http://localhost:3000/admin">localhost:3000/admin</a> and sign in with your
+              admin password.
+            </li>
+            <li>
+              Set a name and a limit of 2–50 online guests. Click <strong>Open the room</strong> and
+              try the link in a private window.
+            </li>
+          </ol>
+          <p>
+            For friends on other devices, use an HTTPS host with WebSocket support. Copy the room
+            link from that address.
+          </p>
+        </div>
+      </section>
+      <section class="wrap split" id="privacy" aria-labelledby="privacy-title">
+        <div>
+          <p class="label">On your server</p>
+          <h2 id="privacy-title">Who can read it?</h2>
+        </div>
+        <div>
+          <p>
+            <strong>Anyone with the link</strong> can join when a seat is free and read up to 100
+            recent messages. Leaving clears your session. The room keeps its history even when
+            empty.
+          </p>
+          <p>
+            Messages are encrypted on disk. The host can read them, and nicknames and face choices
+            are stored in the room file. There’s no end-to-end encryption.
+          </p>
+          <p>
+            To retire the link and remove the room’s history from the running server, choose
+            <strong>Delete room</strong> on the admin page. Backups are separate.
           </p>
         </div>
       </section>
     </main>
-
-    <footer class="site-footer">
+    <footer class="wrap">
       <span>VA-11 Chat</span>
-      <a href="#docs">Start</a>
-      <a href="https://github.com/lbfsc/va-11">GitHub</a>
-      <a href="https://github.com/lbfsc/va-11/blob/main/LICENSE">MIT</a>
+      <a href="https://github.com/roark47/va-11-chat/releases">Releases</a>
+      <a href="https://github.com/roark47/va-11-chat/blob/main/LICENSE">MIT License</a>
+      <a href="https://github.com/roark47/va-11-chat">GitHub ↗</a>
     </footer>
   </body>
 </html>

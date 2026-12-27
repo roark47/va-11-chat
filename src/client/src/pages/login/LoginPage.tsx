@@ -64,17 +64,14 @@ export function LoginPage({ fixedChannelId = "" }: LoginPageProps) {
           <p className="login-page__sign">VA-11</p>
           <h1 className="form-page__title">The counter is open</h1>
           <p className="login-page__lede">
-            A small late-night room. Talk across the counter, then leave — nothing here is meant to
-            be an archive.
+            Open the room link your host sent you, then pick a nickname and a pixel face.
           </p>
-          <p className="login-page__wait" role="status">
-            Waiting on a room link from your host.
-          </p>
+          <h2 className="login-page__wait">Hosting tonight?</h2>
           <p className="login-page__wait-sub">
-            With the link, pick a nickname, a face, and take a seat.
+            Sign in with your admin password to open a room, set the seat limit and copy its link.
           </p>
           <p className="form-page__link-row login-page__staff-link">
-            <a href="/admin">Opening tonight? Staff hatch</a>
+            <a href="/admin">Open the admin page →</a>
           </p>
         </div>
       </main>
@@ -120,8 +117,8 @@ export function LoginPage({ fixedChannelId = "" }: LoginPageProps) {
         <p className="login-page__drink">{room.name}</p>
         <h1 className="form-page__title">Good evening, stranger</h1>
         <p className="login-page__trust">
-          Anyone with this link can join. Talk stays in the room — recent chat lives on the server,
-          not as a lasting archive of you.
+          Anyone with the link can join and read the last 100 messages. The server keeps them even
+          after everyone leaves.
         </p>
         {seatsLabel ? <p className="form-page__meta login-page__seats">{seatsLabel}</p> : null}
         <p className="form-page__status form-page__status--error" aria-live="polite">
@@ -177,7 +174,7 @@ export function LoginPage({ fixedChannelId = "" }: LoginPageProps) {
               <input name="remember" type="checkbox" /> Keep this seat on this device for 30 days
             </label>
             <span className="form-page__meta login-page__remember-hint">
-              Optional. Remembers only this room seat in a cookie — not a lasting chat history.
+              A cookie lets you return to this room. Leave the seat to clear it.
             </span>
           </p>
           <button

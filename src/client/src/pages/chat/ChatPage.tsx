@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { resolvePatronFaceId } from "../../../../avatars";
 import { getJson } from "../../api";
 import type { ChatMessage, ChatSession } from "../../types";
@@ -19,6 +19,10 @@ type ChatPageProps = {
 };
 
 type ConnectionState = "connecting" | "connected" | "reconnecting" | "offline";
+type ServerEvent =
+  | ChatMessage
+  | { type: "history"; messages: ChatMessage[] }
+  | { type: "error"; message: string };
 
 const reconnectDelays = [0, 1_000, 2_000, 5_000, 10_000, 30_000];
 
@@ -58,6 +62,7 @@ export function ChatPage({ channelId }: ChatPageProps) {
   useEffect(() => {
     if (!session) return;
 
+    const recipientId = session.user.id;
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     let disposed = false;
     let reconnectTimer: number | undefined;
@@ -101,9 +106,7 @@ export function ChatPage({ channelId }: ChatPageProps) {
       });
 
       socket.addEventListener("message", (event) => {
-        let payload: { type?: string; messages?: ChatMessage[] } & Partial<ChatMessage> & {
-            message?: string;
-          };
+        let payload: ServerEvent;
         try {
           payload = JSON.parse(String(event.data));
         } catch {
@@ -121,13 +124,13 @@ export function ChatPage({ channelId }: ChatPageProps) {
           typeof payload.text === "string" &&
           typeof payload.time === "string"
         ) {
-          const message = withFace(payload as ChatMessage);
+          const message = withFace(payload);
           setMessages((currentMessages) =>
             currentMessages.some((item) => messageKey(item) === messageKey(message))
               ? currentMessages
               : [...currentMessages, message],
           );
-          void notifyIncomingMessage(message, session.user.id, notificationsEnabledRef.current);
+          void notifyIncomingMessage(message, recipientId, notificationsEnabledRef.current);
         }
         if (payload.type === "error" && typeof payload.message === "string") {
           setError(payload.message);
@@ -185,7 +188,25 @@ export function ChatPage({ channelId }: ChatPageProps) {
     const messagesElement = messagesRef.current;
     if (!messagesElement) return;
     messagesElement.scrollTop = messagesElement.scrollHeight;
-  }, [messages.length]);
+  }, [messages]);
+
+  useEffect(() => {
+    const log = messagesRef.current;
+    if (!session || !log) return;
+    let atBottom = true;
+    function trackScroll() {
+      if (log) atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 4;
+    }
+    const observer = new ResizeObserver(() => {
+      if (atBottom) log.scrollTop = log.scrollHeight;
+    });
+    observer.observe(log);
+    log.addEventListener("scroll", trackScroll);
+    return () => {
+      observer.disconnect();
+      log.removeEventListener("scroll", trackScroll);
+    };
+  }, [session]);
 
   useEffect(() => {
     if (!moreOpen) return;
@@ -212,7 +233,6 @@ export function ChatPage({ channelId }: ChatPageProps) {
   const channelNotice = session?.channel.notice?.trim() ?? "";
   const patron = session?.user.nickname ?? "";
   const currentUserId = session?.user.id ?? "";
-  const visibleMessages = useMemo(() => messages, [messages]);
   const connectionLabel = {
     connecting: "Connecting",
     connected: "Live",
@@ -325,13 +345,13 @@ export function ChatPage({ channelId }: ChatPageProps) {
       {channelNotice && <p className="chat-page__notice">{channelNotice}</p>}
       {error && <p className="chat-page__error">{error}</p>}
       <hr />
-      <div className="chat-page__messages" ref={messagesRef}>
-        {visibleMessages.map((message) => {
+      <div className="chat-page__messages" role="log" aria-label="Messages" ref={messagesRef}>
+        {messages.map((message) => {
           const own = message.userId === currentUserId;
           return (
             <div
               className={`chat-page__turn ${own ? "chat-page__turn--own" : "chat-page__turn--other"}`}
-              key={`${message.time}-${message.userId}-${message.text}`}
+              key={messageKey(message)}
             >
               <span className="patron-frame patron-frame--bubble">
                 <PatronPortrait face={resolvePatronFaceId(message.avatar)} />
@@ -358,6 +378,7 @@ export function ChatPage({ channelId }: ChatPageProps) {
             className="chat-page__composer-input"
             ref={inputRef}
             name="text"
+            aria-label="Message"
             autoComplete="off"
             enterKeyHint="send"
             maxLength={1000}

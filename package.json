@@ -1,15 +1,17 @@
 {
   "name": "va-11-chat",
-  "version": "1.1.0",
-  "description": "A relaxed TypeScript WebSocket chat room with local encrypted file storage.",
+  "version": "1.2.0",
+  "description": "A self-hosted cyberpunk chat bar for friends. Share a link, pick a pixel face, and take a seat. No guest accounts or database required.",
   "license": "MIT",
   "type": "module",
   "keywords": [
-    "chat",
+    "self-hosted",
+    "chat-room",
+    "pixel-art",
+    "pwa",
     "websocket",
     "typescript",
-    "express",
-    "ws"
+    "nodejs"
   ],
   "engines": {
     "node": ">=22"
@@ -18,7 +20,7 @@
     "dev": "tsx src/server.ts",
     "build": "npm run build:server && npm run build:client",
     "build:server": "tsc -p tsconfig.server.json",
-    "build:client": "vite build",
+    "build:client": "tsc -p tsconfig.client.json && vite build",
     "start": "node dist/server.js",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

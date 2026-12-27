@@ -532,6 +532,27 @@ test("stores chat messages encrypted and reads them back through websocket histo
   assert.equal(restoredMessages[0]?.avatar, "hoop");
   assert.equal(restoredMessages[0]?.userId, broadcast.userId);
   assert.equal(restoredMessages[0]?.text, plaintext);
+
+  // Leaving ends the session. The room link still grants new guests access to history.
+  const disconnected = new Promise<void>((resolve) => secondSocket.once("close", () => resolve()));
+  secondSocket.close();
+  await disconnected;
+  const logout = await postForm(baseUrl, "/logout", {}, userCookie);
+  assert.match(logout.headers.get("set-cookie") ?? "", /Max-Age=0/);
+  const laterGuest = await postForm(baseUrl, "/api/join", {
+    channelId: created.id,
+    nickname: "June",
+  });
+  assert.equal(laterGuest.status, 200);
+  const laterSocket = new WebSocket(`ws://127.0.0.1:${port}/ws`, {
+    headers: { cookie: setCookieHeader(laterGuest) },
+  });
+  onTestFinished(() => laterSocket.close());
+  const laterHistory = await waitForWebSocketMessage(
+    laterSocket,
+    (message) => message.type === "history",
+  );
+  assert.deepEqual(laterHistory.messages, restoredMessages);
 });
 
 test("serves installable PWA metadata and service worker", async () => {

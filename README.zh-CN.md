@@ -1,218 +1,103 @@
 # VA-11 Chat
 
-<p align="center">
-  <img src="./docs/assets/logo.png" alt="VA-11 Chat logo" width="96" />
-</p>
+**一个可以自己部署的赛博朋克风格聊天室。** 电影散场，想和几个朋友多聊一会儿？开个房间，留几把高脚凳，把链接发给他们。朋友取个昵称、挑一张像素头像就能入座，无需注册。服务端不需要数据库。
 
-<p align="center">
-  <a href="https://github.com/lbfsc/va-11/actions/workflows/pages.yml"><img src="https://github.com/lbfsc/va-11/actions/workflows/pages.yml/badge.svg" alt="CI and Pages" /></a>
-  <a href="https://github.com/lbfsc/va-11/deployments/github-pages"><img src="https://img.shields.io/badge/GitHub%20Pages-docs-2ea44f?logo=github" alt="GitHub Pages" /></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License" /></a>
-  <img src="https://img.shields.io/badge/Node.js-22.x-5fa04e?logo=nodedotjs" alt="Node.js 22.x" />
-  <img src="https://img.shields.io/badge/TypeScript-5.x-3178c6?logo=typescript&logoColor=white" alt="TypeScript 5.x" />
-</p>
+**[在浏览器里试用](https://roark47.github.io/va-11-chat/#demo)** · [Docker 部署](#docker-compose) · [本地开发](#本地开发) · [English](./README.md)
 
-[English README](./README.md)
+[![房主开设 Midnight Soda 房间，June 选好像素头像，三位朋友聊起电影彩蛋](./docs/assets/walkthrough.gif)](https://roark47.github.io/va-11-chat/#demo)
 
-VA-11 Chat 是一个极简 Node.js + TypeScript 聊天室应用。
-它刻意保持简单：一个长驻 Node.js 进程、Vite + React 前端、原生 WebSocket、
-本地文件存储、加密消息历史，以及接近 HTML 默认样式的页面。
+动图录自实际应用。网页演示使用预设回复，输入的消息只留在当前标签页。
 
-## 为什么叫 VA-11 Chat
+[![CI 和 Pages](https://github.com/roark47/va-11-chat/actions/workflows/pages.yml/badge.svg)](https://github.com/roark47/va-11-chat/actions/workflows/pages.yml)
+[![GitHub Pages](https://img.shields.io/badge/Pages-try_the_demo-16736c)](https://roark47.github.io/va-11-chat/#demo)
+[![许可证](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 
-这个名字的灵感来自游戏 VA-11 的氛围：一个小小的吧台、安静的夜晚，以及那些可以
-从日常琐事慢慢聊到心里话的对话。VA-11 Chat 想把这种感觉带到一个简单的网页聊天
-室里，让人可以放松下来，畅所欲言，而不是被复杂的产品形态打断。
+## 在吧台边
 
-## 功能
+- **房主开房。** 设置房间名、公告和同时在线人数上限。默认 8 席，可选 2 到 50 席。只把房间链接发给信任的人。
+- **朋友入座。** 用浏览器打开链接，从八张原创像素头像里挑一张。每条消息会保留发送时的头像。界面可以在霓虹和极简两种主题间切换。
+- **下次回来。** 网络恢复后自动重连并补齐近期消息。可选择在当前设备上保留席位 30 天。
 
-- 管理员通过网页开房：生成可分享链接，并设定同时在线人数上限
-- 客人用房间链接、昵称，以及八张原创像素头像之一即可加入，无需按人发密码
-- 使用原生 WebSocket 实时聊天
-- WebSocket 断线自动重连，网络恢复或手机回到前台时自动补齐历史消息
-- 不同频道消息隔离
-- 消息显示昵称、气泡旁的像素头像和内容。头像记在席位上；每条消息保留发送时的那张脸
-- 其他用户发消息时可触发浏览器通知
-- 聊天记录使用 AES-256-GCM 加密落盘
-- 每个频道保留最近 100 条消息
-- 不使用数据库、ORM 或组件库
-- 兼容桌面和移动端浏览器的响应式布局
-- 可安装为 PWA，并从手机桌面自动恢复上次进入的聊天室
+**谁能看见聊天记录？** 只要有空位，拿到链接的人就能加入，看到最近最多 100 条消息。所有人都离开后，记录依然保留。服务器管理者也能读取这些内容。[查看存储和隐私说明](#存储和隐私)
 
-## 手机桌面使用
+> [!IMPORTANT]
+> **从 v1.1.0 或更早版本升级前，请先备份数据和密钥。** 新版凭房间链接加入，原来的访客密码不再生效。请先核对旧链接发给过谁。如果旧链接持有者不应再访问房间，建议使用独立的新数据卷重新开房，并离线保留原备份。
 
-用户第一次通过聊天室链接加入时，可以勾选“在此设备保留席位 30 天”。进入聊天室后，
-点击 **Install app**；在 iPhone 上请使用系统分享菜单中的“添加到主屏幕”。此后从桌面图标
-启动时，应用会验证设备会话并直接进入上次登录的聊天室，不需要再次寻找链接。
+## Docker Compose
 
-设备会话保存在 `HttpOnly` Cookie 中。点击 **Leave the seat** 会立即清除设备会话。
-
-> 当前通知只在页面仍能运行时生效。手机系统完全挂起网页后如需继续收到通知，还需要部署
-> 标准 Web Push 服务。
-
-## 技术栈
-
-- Node.js
-- TypeScript
-- Vite
-- React
-- Express
-- `ws`
-- 本地 JSON / JSONL 文件
-
-## 环境要求
-
-- Node.js 22.x
-- npm
-
-## 快速开始
+首次部署需要 Git 和 Docker Compose。在终端运行以下命令。
 
 ```sh
-npm install
-cp .env.example .env
-ADMIN_PASSWORD=change-me COOKIE_SECRET=dev-cookie-secret MESSAGE_SECRET=dev-message-secret npm run dev
+git clone https://github.com/roark47/va-11-chat.git
+cd va-11-chat
+cp -n .env.production.example .env.production
 ```
 
-打开：
-
-- 应用入口：<http://localhost:3000/>
-- 管理员页面：<http://localhost:3000/admin>
-
-## 项目官网
-
-静态项目官网位于 [`docs/`](./docs/)。它会通过
-[`CI and Pages`](./.github/workflows/pages.yml) 这个 GitHub Actions workflow 部署到
-GitHub Pages。仓库设置中请把 GitHub Pages 的构建和部署来源设置为
-**GitHub Actions**。
-
-## 脚本
-
-```sh
-npm run dev
-npm run build
-npm start
-npm run format
-npm run format:check
-npm run lint
-npm test
-npm run test:watch
-npm run commitlint
-```
-
-测试会先执行生产构建，再通过 Vitest 运行。`commitlint` 只检查最近一次提交区间；默认
-不会安装 git hooks。
-
-## 配置
-
-环境变量：
-
-| 名称                    | 是否必填     | 默认值         | 说明                                                    |
-| ----------------------- | ------------ | -------------- | ------------------------------------------------------- |
-| `PORT`                  | 否           | `3000`         | HTTP/WebSocket 服务端口                                 |
-| `ADMIN_PASSWORD`        | 是           | 无             | 管理员登录密码                                          |
-| `COOKIE_SECRET`         | 生产环境必填 | 开发环境兜底值 | 签名 Cookie 密钥                                        |
-| `MESSAGE_SECRET`        | 生产环境必填 | 开发环境兜底值 | 聊天记录加密密钥                                        |
-| `DATA_DIR`              | 否           | `data`         | 本地数据目录                                            |
-| `INITIAL_CHANNELS_PATH` | 否           | 无             | 当运行时 `channels.json` 不存在时，用该 JSON 文件初始化 |
-| `NODE_ENV`              | 否           | 无             | 设置为 `production` 后启用生产配置校验                  |
-
-生产环境必须显式设置 `ADMIN_PASSWORD`、`COOKIE_SECRET` 和
-`MESSAGE_SECRET`。生产环境中 `COOKIE_SECRET` 和 `MESSAGE_SECRET` 不能相同。
-
-## 数据存储
-
-运行时数据保存在 `DATA_DIR`：
-
-```text
-data/
-  channels.json
-  messages/
-    {channelId}.jsonl
-```
-
-`channels.json` 保存频道元数据、人数上限、房间内已占用的昵称席位，以及每个席位选定的像素头像。消息文件保存加密后的 JSONL
-记录。
-
-如果设置了 `INITIAL_CHANNELS_PATH`，并且 `DATA_DIR/channels.json` 还不存在，
-服务启动时会把该初始频道 JSON 写入 `DATA_DIR/channels.json`。已有运行时数据不会被
-初始文件覆盖。
-
-`data/` 目录已被 git 忽略。
-
-## 隐私说明
-
-聊天记录在写入 `data/messages/*.jsonl` 前会使用 AES-256-GCM 加密。只读取消息
-文件的人看不到明文聊天内容。
-
-这不是端到端加密。服务端需要使用 `MESSAGE_SECRET` 解密历史消息，以便展示旧消息
-和广播新消息。如果有人能读取服务器环境变量，或者能控制正在运行的 Node.js 进程，
-仍然可能访问聊天内容。
-
-请像保护数据库密码一样保护 `MESSAGE_SECRET`。
-
-## 安全说明
-
-- 生产环境 Cookie 会启用 `Secure` 标记，请使用 HTTPS。
-- 加入房间与管理员登录使用内存限速：同一 IP 每 10 分钟最多尝试 10 次。
-- WebSocket 发言使用内存限速：同一用户每 10 秒最多发送 8 条消息。
-- 服务重启后限速状态会清空。
-- 多实例部署时限速状态不会共享。
-- 本项目面向小规模单实例部署。
-
-## 部署
-
-请使用支持长驻 Node.js 进程和 WebSocket 连接的平台，例如 Render 或小型 VPS。
-
-如果生产环境继续使用本地文件存储，请配置持久化磁盘，并保持单实例运行。
-
-### Docker Compose
-
-创建生产环境变量文件：
-
-```sh
-cp .env.production.example .env.production
-```
-
-编辑 `.env.production`，为 `ADMIN_PASSWORD`、`COOKIE_SECRET` 和
-`MESSAGE_SECRET` 设置足够强、互不相同的值。生产环境中 `COOKIE_SECRET` 和
-`MESSAGE_SECRET` 不能相同。
-
-构建并启动应用：
+编辑 `.env.production`，将 `ADMIN_PASSWORD`、`COOKIE_SECRET`、`MESSAGE_SECRET` 分别改成三个不同的随机值。请妥善备份消息密钥。
 
 ```sh
 docker compose up --build -d
 ```
 
-打开：
+### 开第一个房间
 
-- 应用入口：<http://localhost:3000/>
-- 管理员页面：<http://localhost:3000/admin>
+1. 打开 [localhost:3000/admin](http://localhost:3000/admin)，用 `ADMIN_PASSWORD` 登录。[应用首页](http://localhost:3000/) 供访客返回房间。
+2. 填好房间名和席位上限，依次点击 **Open the room** 和 **Copy room link**。
+3. 在浏览器隐私窗口粘贴链接，输入昵称、选择头像，点击 **Take a seat**。想在同一台电脑上扮演第二位访客，可以用另一个浏览器或独立的用户配置。管理员和访客在同一浏览器配置下共用会话 Cookie。
 
-运行时数据会保存在名为 `va-11-data` 的 Docker volume 中，并挂载到容器内的
-`/app/data`。如果你关心频道配置或聊天记录，请备份这个 volume。
+**朋友用其他设备访问时**，请使用他们能访问的 HTTPS 地址。`localhost` 链接只在本机有效。用反向代理转发请求，允许 `/ws` 的 WebSocket 升级。在对应 HTTPS 域名下打开 `/admin` 再复制链接。服务端需要单实例长驻运行并挂载持久化磁盘。GitHub Pages 只托管项目介绍和本地演示。
 
-正式对外服务时，建议在 VA-11 Chat 前面放 Caddy、Nginx 或 Traefik 等反向代理并启用
-HTTPS。生产环境 Cookie 会使用安全配置，本地测试之外应通过 HTTPS 访问。
+## 本地开发
 
-Vercel Serverless Functions 不适合本项目的原生 WebSocket 服务端模型。如果要把
-前端部署在 Vercel，建议使用独立实时服务，或把长驻后端部署到其他平台。
+在克隆后的项目目录下使用 Node.js 22 或更高版本和 npm。可以在终端设置环境变量，也可以复制 `.env.example`，改好占位值后显式加载文件。
 
-## 项目结构
-
-```text
-src/server.ts               应用服务端、API 路由、WebSocket 装配
-src/client/                 Vite + React 前端
-src/client/src/pages/       页面组件和就近 CSS
-src/client/src/shared/      少量浏览器端共享工具
-src/storage.ts              本地文件存储与加密消息历史
-tests/                      Vitest 集成测试
-data/                       运行时数据，已被 git 忽略
+```sh
+npm ci
+cp -n .env.example .env
+# 启动前编辑 .env
+node --env-file=.env --import tsx src/server.ts
 ```
 
-## 贡献
+如果环境变量已导出，直接运行 `npm run dev`。启动后按[开第一个房间](#开第一个房间)操作。生产构建使用 `npm run build`，导出生产环境变量后运行 `NODE_ENV=production npm start`。
 
-欢迎贡献。请阅读 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+## 存储和隐私
 
-## 许可证
+| 内容                                   | 保存位置                                        |
+| -------------------------------------- | ----------------------------------------------- |
+| 房间名、公告、人数上限、昵称和头像选择 | `DATA_DIR/channels.json`，明文 JSON             |
+| 每个房间最近最多 100 条消息            | `DATA_DIR/messages/{channelId}.jsonl`，加密保存 |
+| 当前席位                               | 浏览器中的签名 `HttpOnly` Cookie                |
 
-MIT
+消息落盘前使用 AES-256-GCM 加密。服务器会解密历史记录供访客阅读，**不提供端到端加密**。昵称只用于显示，原访客离线后其他人可以使用同一个昵称。链接可以转发。
+
+**Leave the seat** 清除当前浏览器会话，房间记录和已保存的昵称仍会保留。管理员确认 **Delete room** 后，运行中的服务器会删除房间及其历史记录，旧链接随即失效。备份需要单独管理。
+
+## 配置
+
+| 环境变量                | 用途                                                                    |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `ADMIN_PASSWORD`        | 房主登录 `/admin` 的密码                                                |
+| `COOKIE_SECRET`         | 会话 Cookie 签名密钥，生产环境必填                                      |
+| `MESSAGE_SECRET`        | 消息加密密钥，生产环境必填，必须与 `COOKIE_SECRET` 不同。重启时保持一致 |
+| `PORT`                  | HTTP 和 WebSocket 端口，默认 `3000`                                     |
+| `DATA_DIR`              | 默认 `data/`。Compose 将 `va-11-data` 数据卷挂载到 `/app/data`          |
+| `INITIAL_CHANNELS_PATH` | 可选，仅在 `channels.json` 不存在时读取初始文件                         |
+| `NODE_ENV`              | 设为 `production` 启用密钥检查和安全 Cookie                             |
+
+管理员登录和访客加入房间共享限额，同一 IP 每 10 分钟最多尝试 10 次。每个用户每 10 秒最多发送 8 条消息。限流状态保存在内存中，重启后清零。请保持单实例运行。
+
+## 手机使用
+
+加入时勾选 **Keep this seat on this device for 30 days**。入座后选择 **More → Install app**，iPhone 可通过系统分享菜单选择“添加到主屏幕”。从桌面启动会恢复上次有效的席位。浏览器通知依赖活跃连接，网页完全挂起后无法接收 Web Push。
+
+## 开发与贡献
+
+[Node.js 服务端](./src/server.ts) 使用 Express 和 `ws`，[React 客户端](./src/client/src/) 使用 Vite 和浏览器 WebSocket API。[存储模块](./src/storage.ts) 使用本地文件。[项目官网](./docs/) 采用静态 HTML、CSS 和 JavaScript。
+
+```sh
+npm run format:check
+npm run lint
+npm test
+```
+
+测试会先构建项目，再运行 Vitest。另见[贡献指南](./CONTRIBUTING.md)、[更新记录](./CHANGELOG.md)和 [MIT 许可证](./LICENSE)。

@@ -1,5 +1,32 @@
+/* Keep the composer in the layout. Only the transcript should need to scroll. */
+body:has(.chat-page) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+body:has(.chat-page)::before {
+  margin-bottom: 12px;
+}
+
+#root:has(.chat-page) {
+  flex: 1;
+  min-height: 0;
+}
+
 .chat-page {
-  padding-bottom: 112px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.chat-page > :not(.chat-page__messages) {
+  flex-shrink: 0;
+}
+
+.chat-page > hr {
+  margin: 4px 0 12px;
 }
 
 .chat-page__header {
@@ -18,6 +45,9 @@
 
 .chat-page__title {
   margin-bottom: 4px;
+  overflow-wrap: anywhere;
+  max-height: 12dvh;
+  overflow-y: auto;
   color: var(--color-amber);
   font-size: clamp(1.55rem, 4vw, 2.1rem);
   letter-spacing: 0.03em;
@@ -31,6 +61,7 @@
 }
 
 .chat-page__patron {
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -47,7 +78,10 @@
 
 .chat-page__notice {
   max-width: min(100%, 680px);
-  margin: 0 0 18px;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+  max-height: 14dvh;
+  overflow-y: auto;
   border: 1px solid rgba(255, 194, 103, 0.35);
   border-radius: 8px;
   padding: 10px 12px;
@@ -170,6 +204,7 @@
 }
 
 .chat-page__error {
+  margin: 4px 0;
   color: var(--color-danger);
   font-family: var(--font-terminal);
   font-weight: 800;
@@ -180,8 +215,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  height: calc(100dvh - 300px);
-  min-height: 220px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overscroll-behavior: contain;
   overflow-y: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -193,6 +229,7 @@
 
 .chat-page__turn {
   display: flex;
+  flex-shrink: 0;
   align-items: flex-start;
   gap: 8px;
   max-width: min(92%, 680px);
@@ -262,6 +299,7 @@
 }
 
 .chat-page__speaker {
+  overflow-wrap: anywhere;
   color: var(--speaker-ink, var(--color-text));
   text-shadow: 0 0 12px color-mix(in srgb, var(--speaker-ink, transparent) 35%, transparent);
 }
@@ -294,14 +332,8 @@
 }
 
 .chat-page__composer {
-  position: fixed;
-  right: 10px;
-  bottom: 0;
-  left: 10px;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 8px 0 12px;
-  background: linear-gradient(180deg, rgba(7, 9, 18, 0), var(--color-bg) 34%);
+  margin: 0;
+  padding: 12px 0 max(12px, env(safe-area-inset-bottom));
 }
 
 :root[data-theme="minimal"] .chat-page__composer {
@@ -316,6 +348,8 @@
 
 .chat-page__composer-input {
   flex: 1 1 auto;
+  min-width: 0;
+  font-size: 1rem;
   width: 100%;
   height: 34px;
   border: 1px solid rgba(104, 242, 237, 0.3);
@@ -355,37 +389,72 @@
 }
 
 @media (min-width: 641px) {
-  .chat-page {
-    padding-bottom: 64px;
-  }
-
   .chat-page__toolbar {
     gap: 12px;
     font-size: 0.68rem;
   }
 
-  .chat-page__messages {
-    height: calc(100vh - 220px);
-    min-height: 260px;
-  }
-
   .chat-page__turn {
     max-width: min(78%, 680px);
-  }
-
-  .chat-page__composer {
-    right: 16px;
-    left: 16px;
   }
 }
 
 @media (max-width: 640px) {
   .chat-page__header {
     flex-direction: column;
+    gap: 8px;
+  }
+
+  .chat-page__heading {
+    flex: none;
+    max-width: 100%;
+  }
+
+  .chat-page__more-menu {
+    right: auto;
+    left: -36px;
   }
 
   .chat-page__toolbar {
     width: 100%;
     justify-content: flex-start;
+  }
+}
+
+@media (max-height: 500px) {
+  body:has(.chat-page) {
+    padding-top: 6px;
+  }
+
+  body:has(.chat-page)::before,
+  .chat-page__patron {
+    display: none;
+  }
+
+  .chat-page__title {
+    font-size: 1.1rem;
+    margin: 0;
+    padding-right: 140px;
+    max-height: 1.5em;
+  }
+
+  .chat-page__header {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .chat-page__heading {
+    flex: none;
+    max-width: 100%;
+  }
+
+  .chat-page__notice {
+    padding: 4px 8px;
+    margin: 0;
+  }
+
+  .chat-page__more-menu {
+    left: -36px;
+    right: auto;
   }
 }

@@ -198,8 +198,8 @@ function AdminPage({ channels, refresh }: AdminPageProps) {
               Tonight&apos;s key
             </h2>
             <p className="admin-page__key-copy">
-              <strong>{freshKey.name}</strong> is open. Hand this link to anyone you want at the
-              counter — the link is the only key.
+              <strong>{freshKey.name}</strong> is open. Anyone with this link can join and read the
+              last 100 messages. To test it, paste it into a private window.
             </p>
             <code className="admin-page__key-link">{roomLink(freshKey.id)}</code>
             <div className="admin-page__key-actions">
@@ -208,7 +208,7 @@ function AdminPage({ channels, refresh }: AdminPageProps) {
                 type="button"
                 onClick={() => copyLink(freshKey.id, freshKey.name)}
               >
-                Copy the key
+                Copy room link
               </button>
               <button
                 className="form-page__button button--secondary"
@@ -320,7 +320,7 @@ function AdminPage({ channels, refresh }: AdminPageProps) {
                         type="button"
                         onClick={() => copyLink(channel.id, channel.name)}
                       >
-                        Copy key
+                        Copy link
                       </button>
                     </div>
                     <button

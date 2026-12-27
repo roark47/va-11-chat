@@ -32,7 +32,7 @@ export function AdminLoginPage() {
         <form className="form-page__form" onSubmit={submit}>
           <p className="form-page__field">
             <label className="form-page__label">
-              Slide in the house key
+              Admin password
               <br />
               <input className="form-page__control" name="password" type="password" required />
             </label>

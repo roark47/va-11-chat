@@ -10,7 +10,7 @@ adding a feature, prefer the simplest version that fits the current architecture
 - native WebSocket via `ws`
 - local file storage
 - no database
-- minimal HTML and CSS styling
+- the night counter and minimal themes, with accessible controls
 
 ## Development
 
